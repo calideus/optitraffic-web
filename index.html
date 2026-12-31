@@ -2,14 +2,6 @@
 <html lang="es">
 <head>
 
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MHL876CQ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-
-    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -521,6 +513,85 @@
                 align-items: flex-start;
             }
         }
+
+        /* Consentimiento de cookies */
+        .cookie-banner {
+            position: fixed;
+            z-index: 1000;
+            inset: auto 16px 16px;
+            max-width: 1050px;
+            margin: auto;
+            padding: 22px 26px;
+            max-height: calc(100vh - 32px);
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            background: var(--white);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: 16px;
+            box-shadow: 0 12px 50px rgba(16, 35, 63, 0.22);
+        }
+
+        .cookie-banner[hidden] { display: none; }
+
+        .cookie-banner-layout {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cookie-copy { flex: 1; min-width: 0; }
+        .cookie-copy h2 { color: var(--dark); font-size: 1.15rem; margin-bottom: 5px; }
+        .cookie-copy p, .cookie-details { font-size: 0.92rem; color: var(--text); }
+        .cookie-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+        .cookie-actions button {
+            flex: 1;
+            padding: 11px 16px;
+            border: 1px solid var(--dark);
+            border-radius: 8px;
+            background: var(--dark);
+            color: var(--white);
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .cookie-actions button:hover { background: var(--dark-soft); }
+        .cookie-details { margin-top: 12px; }
+        .cookie-details summary, .cookie-details a {
+            color: #067567;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .cookie-details p { margin-top: 8px; }
+
+        .cookie-settings {
+            display: inline-block;
+            margin: 8px 0 0;
+            padding: 3px 8px;
+            border: 0;
+            background: transparent;
+            color: #d6e3ef;
+            font: inherit;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .cookie-banner :focus-visible, .cookie-settings:focus-visible {
+            outline: 3px solid #109789;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 800px) {
+            .cookie-banner { inset: auto 8px 8px; padding: 16px; }
+            .cookie-banner-layout { flex-direction: column; align-items: stretch; gap: 14px; }
+            .cookie-actions button { white-space: normal; }
+        }
+
     </style>
 </head>
 
@@ -815,9 +886,137 @@
     <footer>
 
         © Opti Traffic · Optimización del tráfico urbano
+        <br>
+        <button type="button" class="cookie-settings" id="cookie-settings">Preferencias de cookies</button>
 
     </footer>
 
+
+    <aside id="cookie-banner" class="cookie-banner" aria-labelledby="cookie-title" hidden>
+        <div class="cookie-banner-layout">
+            <div class="cookie-copy">
+                <h2 id="cookie-title">Preferencias de cookies</h2>
+                <p>Utilizamos almacenamiento necesario para recordar tu elección y, si lo autorizas, cookies de Google Analytics para conocer cómo se utiliza nuestra web. Puedes rechazar las cookies analíticas y seguir navegando con normalidad.</p>
+            </div>
+            <div class="cookie-actions">
+                <button type="button" id="cookie-reject">Rechazar analíticas</button>
+                <button type="button" id="cookie-accept">Aceptar analíticas</button>
+            </div>
+        </div>
+        <details class="cookie-details">
+            <summary>Más información sobre las cookies</summary>
+            <p><strong>Necesarias:</strong> guardamos tu elección en la cookie <code>ot_cookie_consent_v1</code> durante 12 meses para no volver a preguntarte en cada visita.</p>
+            <p><strong>Analíticas (opcionales):</strong> Google Analytics, a través de Google Tag Manager, permite medir visitas e interacciones. Las cookies habituales de GA4 son <code>_ga</code> y <code>_ga_*</code>, con una duración predeterminada de hasta dos años, según la configuración. Consulta cómo <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener noreferrer">Google trata los datos de sitios que utilizan sus servicios</a>.</p>
+            <p>En cualquier momento puedes cambiar o retirar tu consentimiento desde «Preferencias de cookies» al pie de página. También puedes eliminar las cookies desde los ajustes de tu navegador. Para consultas, contacta con <a href="mailto:info@optitraffic.es">info@optitraffic.es</a>.</p>
+        </details>
+    </aside>
+
+    <script>
+    (() => {
+        'use strict';
+        const preference = 'ot_cookie_consent_v1';
+        const maxAge = 365 * 24 * 60 * 60;
+        const banner = document.getElementById('cookie-banner');
+        const reject = document.getElementById('cookie-reject');
+        const accept = document.getElementById('cookie-accept');
+        const settings = document.getElementById('cookie-settings');
+        let loaded = false;
+        let choice = readChoice();
+
+        function readChoice() {
+            const entry = document.cookie.split(';').map(value => value.trim())
+                .find(value => value.startsWith(preference + '='));
+            const value = entry ? entry.slice(preference.length + 1) : '';
+            return value === 'accepted' || value === 'rejected' ? value : null;
+        }
+
+        function saveChoice(value) {
+            document.cookie = preference + '=' + value + '; Max-Age=' + maxAge
+                + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        }
+
+        function removeAnalyticsCookies() {
+            const domains = ['', location.hostname, '.' + location.hostname];
+            if (location.hostname === 'optitraffic.es' || location.hostname.endsWith('.optitraffic.es')) {
+                domains.push('optitraffic.es', '.optitraffic.es');
+            }
+            document.cookie.split(';').forEach(entry => {
+                const name = entry.trim().split('=')[0];
+                if (!/^(_ga(?:_.*)?|_gid|_gat(?:_.*)?|_gac_.*|_gcl_.*)$/.test(name)) return;
+                domains.forEach(domain => {
+                    document.cookie = name + '=; Max-Age=0; Path=/'
+                        + (domain ? '; Domain=' + domain : '');
+                });
+            });
+        }
+
+        function loadAnalytics() {
+            if (loaded) return;
+            loaded = true;
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { window.dataLayer.push(arguments); }
+            window.gtag = gtag;
+            gtag('consent', 'default', {
+                analytics_storage: 'denied', ad_storage: 'denied',
+                ad_user_data: 'denied', ad_personalization: 'denied'
+            });
+            gtag('consent', 'update', {
+                analytics_storage: 'granted', ad_storage: 'denied',
+                ad_user_data: 'denied', ad_personalization: 'denied'
+            });
+            window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MHL876CQ';
+            document.head.appendChild(script);
+        }
+
+        function updateSpacing() {
+            document.body.style.paddingBottom = banner.hidden ? '' : (banner.offsetHeight + 32) + 'px';
+        }
+
+        function showBanner(focus) {
+            banner.hidden = false;
+            updateSpacing();
+            if (focus) reject.focus();
+        }
+
+        function hideBanner() {
+            const hadFocus = banner.contains(document.activeElement);
+            banner.hidden = true;
+            updateSpacing();
+            if (hadFocus) settings.focus({ preventScroll: true });
+        }
+
+        function choose(value) {
+            const wasLoaded = loaded;
+            choice = value;
+            saveChoice(value);
+            hideBanner();
+            if (value === 'accepted') {
+                loadAnalytics();
+            } else {
+                removeAnalyticsCookies();
+                if (wasLoaded) {
+                    // A fresh document prevents previously loaded tags from continuing to run.
+                    window.location.reload();
+                }
+            }
+        }
+
+        reject.addEventListener('click', () => choose('rejected'));
+        accept.addEventListener('click', () => choose('accepted'));
+        settings.addEventListener('click', () => showBanner(true));
+        window.addEventListener('resize', updateSpacing);
+        if ('ResizeObserver' in window) new ResizeObserver(updateSpacing).observe(banner);
+
+        if (choice === 'accepted') loadAnalytics();
+        else {
+            removeAnalyticsCookies();
+            if (choice === null) showBanner(false);
+        }
+    })();
+    </script>
+
 </body>
 </html>
-```
