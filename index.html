@@ -204,6 +204,57 @@
         }
 
         /* -------------------------
+           RESULTS
+        ------------------------- */
+
+        .results {
+            background: var(--light);
+            scroll-margin-top: 75px;
+        }
+
+        .results .section {
+            padding-top: 75px;
+            padding-bottom: 75px;
+        }
+
+        .results-grid {
+            margin-top: 35px;
+
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px 30px;
+        }
+
+        .result-value {
+            display: block;
+            color: var(--accent-dark);
+            font-size: clamp(2.6rem, 5vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-card h3 {
+            color: var(--dark);
+            font-size: 1.05rem;
+        }
+
+        .results-note {
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* -------------------------
            DESCRIPTION
         ------------------------- */
 
@@ -493,6 +544,14 @@
                 padding: 75px 24px;
             }
 
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-card {
+                padding: 24px;
+            }
+
             .description {
                 grid-template-columns: 1fr;
                 gap: 40px;
@@ -609,6 +668,7 @@
             </div>
 
             <nav>
+                <a href="#resultados">Resultados</a>
                 <a href="#servicio">El servicio</a>
                 <a href="#funcionamiento">Funcionamiento</a>
                 <a href="#beneficios">Beneficios</a>
@@ -642,6 +702,57 @@
                     Opti Traffic es un servicio de cálculo para la
                     optimización del flujo de tráfico urbano, diseñado
                     para integrarse con el software de gestión empleado.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             RESULTADOS
+        ========================== -->
+
+        <section class="results" id="resultados" aria-labelledby="results-title">
+
+            <div class="section">
+
+                <div class="section-label">
+                    Resultados de simulación
+                </div>
+
+                <h2 id="results-title">
+                    Más fluidez. Menos esperas. Menos emisiones.
+                </h2>
+
+                <p class="section-intro">
+                    Mejoras orientativas respecto a la configuración semafórica inicial
+                    en escenarios simulados.
+                </p>
+
+                <div class="results-grid">
+
+                    <article class="result-card">
+                        <span class="result-value">+20 %</span>
+                        <h3>Velocidad media</h3>
+                    </article>
+
+                    <article class="result-card">
+                        <span class="result-value">−35 %</span>
+                        <h3>Tiempo de espera</h3>
+                    </article>
+
+                    <article class="result-card">
+                        <span class="result-value">−15 %</span>
+                        <h3>Emisiones de CO₂</h3>
+                    </article>
+
+                </div>
+
+                <p class="results-note">
+                    Cifras orientativas obtenidas en simulación. Los resultados pueden
+                    variar según las condiciones de cada red y no corresponden a
+                    mediciones en circulación real.
                 </p>
 
             </div>
@@ -859,17 +970,17 @@
                     </h2>
 
                     <p>
-                        Descubre cómo puede integrarse Opti Traffic
-                        en las herramientas de gestión de movilidad.
+                        Solicita una prueba piloto para evaluar el potencial de
+                        optimización de un corredor de tu red urbana.
                     </p>
 
                 </div>
 
                 <a
                     class="button"
-                    href="mailto:info@optitraffic.es"
+                    href="mailto:info@optitraffic.es?subject=Solicitud%20de%20prueba%20piloto"
                 >
-                    Contactar
+                    Solicitar prueba piloto
                 </a>
 
             </div>
